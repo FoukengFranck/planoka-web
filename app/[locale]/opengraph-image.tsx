@@ -29,9 +29,10 @@ const COPY = {
   },
 };
 
-const file = (path: string) => readFile(join(process.cwd(), path));
-const dataUrl = async (path: string, mime: string) =>
-  `data:${mime};base64,${(await file(path)).toString("base64")}`;
+const dataUrl = async (name: string, mime: string) => {
+  const data = await readFile(join(process.cwd(), "public", name));
+  return `data:${mime};base64,${data.toString("base64")}`;
+};
 
 export default async function OpenGraphImage({
   params,
@@ -42,9 +43,9 @@ export default async function OpenGraphImage({
   const copy = locale === "en" ? COPY.en : COPY.fr;
 
   const [logo, phone, photo] = await Promise.all([
-    dataUrl("public/icons/logo.png", "image/png"),
-    dataUrl("public/images/phone-graph.jpeg", "image/jpeg"),
-    dataUrl("public/images/capture-graph.jpeg", "image/jpeg"),
+    dataUrl("icons/logo.png", "image/png"),
+    dataUrl("images/phone-graph.jpeg", "image/jpeg"),
+    dataUrl("images/capture-graph.jpeg", "image/jpeg"),
   ]);
 
   return new ImageResponse(
@@ -180,8 +181,6 @@ export default async function OpenGraphImage({
         </div>
       </div>
     </div>,
-    {
-      size,
-    },
+    size,
   );
 }
