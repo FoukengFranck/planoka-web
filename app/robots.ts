@@ -1,41 +1,15 @@
 import type { MetadataRoute } from "next";
+import { LOCALES, SITE_URL } from "@/lib/seo";
+
+const PRIVATE_PATHS = ["/profile", "/notifications", "/onboarding", "/sign-in", "/sign-up", "/plans/new"];
 
 export default function robots(): MetadataRoute.Robots {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://planoka-web.vercel.app";
-
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: [
-          "/",
-          "/fr",
-          "/en",
-          "/fr/plans",
-          "/en/plans",
-          "/fr/search",
-          "/en/search",
-          "/fr/explore",
-          "/en/explore",
-          "/fr/reels",
-          "/en/reels",
-        ],
-        disallow: [
-          "/fr/profile",
-          "/en/profile",
-          "/fr/notifications",
-          "/en/notifications",
-          "/fr/onboarding",
-          "/en/onboarding",
-          "/fr/sign-in",
-          "/en/sign-in",
-          "/fr/sign-up",
-          "/en/sign-up",
-          "/fr/plans/new",
-          "/en/plans/new",
-        ],
-      },
-    ],
-    sitemap: `${appUrl}/sitemap.xml`,
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: LOCALES.flatMap((locale) => PRIVATE_PATHS.map((path) => `/${locale}${path}`)),
+    },
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

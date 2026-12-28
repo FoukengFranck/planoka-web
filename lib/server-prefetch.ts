@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { extractPaginatedPlans, normalizeCategory, normalizePlan } from "@/lib/api-adapters";
+import { extractPaginatedPlans, normalizeCategory, normalizePlan, extractPlansArray } from "@/lib/api-adapters";
 import { FEED_FIRST_PAGE_SIZE, SEARCH_FEED_PAGE_SIZE } from "@/lib/constants";
 import { queryKeys } from "@/lib/queryKeys";
 
@@ -37,12 +37,18 @@ export async function prefetchPublicHomeData() {
       staleTime: 1000 * 60 * 60 * 24,
     }),
     queryClient.prefetchQuery({
-      queryKey: queryKeys.feed.top,
+      queryKey: queryKeys.plans.all({
+        categoryId: null,
+        userId: null,
+        favoritedBy: null,
+        boostedBy: null,
+        limit: 12,
+      }),
       queryFn: async () => {
-        const raw = await fetchPublicJson("/api/feed/top?limit=12", 60, ["feed-top"]);
-        return extractPaginatedPlans(raw).items;
+        const raw = await fetchPublicJson("/api/plans?page=1&limit=12", 60, ["plans"]);
+        return extractPlansArray(raw);
       },
-      staleTime: 1000 * 60,
+      staleTime: 1000 * 60 * 2,
     }),
   ]);
 

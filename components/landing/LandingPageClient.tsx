@@ -503,28 +503,17 @@ export function LandingPageClient() {
                         className={`h-5 w-5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
                       />
                     </button>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <m.div
-                          initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                          animate={
-                            reduced
-                              ? { opacity: 1, transition: { duration: dur.reduced } }
-                              : { opacity: 1, height: "auto", transition: { duration: 0.22, ease: ease.standard } }
-                          }
-                          exit={
-                            reduced
-                              ? { opacity: 0, transition: { duration: dur.reduced } }
-                              : { opacity: 0, height: 0, transition: { duration: exitDur(0.22), ease: ease.standard } }
-                          }
-                          className="overflow-hidden"
-                        >
-                          <p className="max-w-2xl pt-2.5 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                            {rt(`faq.items.${item}.answer`)}
-                          </p>
-                        </m.div>
-                      )}
-                    </AnimatePresence>
+                    <m.div
+                      initial={false}
+                      animate={isOpen ? { opacity: 1, height: "auto" } : { opacity: 0, height: 0 }}
+                      transition={reduced ? { duration: 0 } : { duration: 0.22, ease: ease.standard }}
+                      className="overflow-hidden"
+                      inert={!isOpen}
+                    >
+                      <p className="max-w-2xl pt-2.5 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+                        {rt(`faq.items.${item}.answer`)}
+                      </p>
+                    </m.div>
                   </div>
                 );
               })}
