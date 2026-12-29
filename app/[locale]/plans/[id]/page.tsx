@@ -1,3 +1,4 @@
+//D:\planoka-web\app\[locale]\plans\[id]\page.tsx
 "use client";
 
 import { Suspense, useState, useRef, useCallback, useEffect } from "react";
@@ -508,7 +509,7 @@ function PlanDetailContent() {
   const currentUserAvatar = currentUser?.avatar_url || clerkUser?.imageUrl || undefined;
   const currentUserName = currentUser?.nom || clerkUser?.fullName || "Vous";
 
-  const { data: plan, isLoading, isError } = usePlan(planId);
+  const { data: plan, isPending } = usePlan(planId);
   const { data: categories = [] } = useCategories();
   const { data: comments = [], isLoading: commentsLoading } = useComments(planId);
   const { data: publicCreator } = usePublicUser(plan?.user_id ?? null);
@@ -665,11 +666,11 @@ function PlanDetailContent() {
   const visibleComments = showAllComments ? comments : comments.slice(0, 3);
   const totalCommentCount = comments.reduce((acc, c) => acc + 1 + (c.replies?.length ?? 0), 0);
 
-  if (isLoading) {
+  if (isPending) {
     return <PlanDetailSkeleton />;
   }
 
-  if (isError || !plan) {
+  if (!plan) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--color-bg-page)] px-4">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-text-primary)]/[0.05]">

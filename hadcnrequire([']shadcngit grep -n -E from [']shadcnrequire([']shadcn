@@ -1,0 +1,136 @@
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m3[m[36m:[mdescription: Custom authentication flows and component appearance - hooks (use[1;31mSignIn[m,
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m4[m[36m:[m  use[1;31mSignUp[m), themes, colors, fonts, CSS. Use for custom sign-in/sign-up flows, appearance
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m15[m[36m:[m> **Prerequisite**: Ensure `[1;31mClerkProvider[m` wraps your app. See `clerk-setup` skill.
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m37[m[36m:[m| Custom sign-in (use[1;31mSignIn[m) | `core-2/custom-sign-in.md` | `core-3/custom-sign-in.md` |
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m38[m[36m:[m| Custom sign-up (use[1;31mSignUp[m) | `core-2/custom-sign-up.md` | `core-3/custom-sign-up.md` |
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m61[m[36m:[m<[1;31mSignIn[m
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m102[m[36m:[mInstall themes from `[1;31m@clerk/ui[m`:
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m105[m[36m:[mnpm install [1;31m@clerk/ui[m
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m109[m[36m:[mimport { dark } from '[1;31m@clerk/ui[m/themes'
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m111[m[36m:[m<[1;31mClerkProvider[m appearance={{ theme: dark }} />
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m114[m[36m:[m> **Core 2 ONLY (skip if current SDK):** Themes are imported from `@clerk/themes` (install `@clerk/themes` instead of `[1;31m@clerk/ui[m`). Example: `import { dark } from '@clerk/themes'`.
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m119[m[36m:[mimport { dark, neobrutalism } from '[1;31m@clerk/ui[m/themes'
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m121[m[36m:[m<[1;31mClerkProvider[m appearance={{ theme: [dark, neobrutalism] }} />
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m135[m[36m:[mimport { shadcn } from '[1;31m@clerk/ui[m/themes'
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m137[m[36m:[m<[1;31mClerkProvider[m appearance={{ theme: shadcn }} />
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m143[m[36m:[m@import '[1;31m@clerk/ui[m/themes/shadcn.css';
+[35m.agents/skills/clerk-custom-ui/SKILL.md[m[36m:[m[32m169[m[36m:[m| Hook returns different shape | Check SDK version — Core 2 and current have completely different `use[1;31mSignIn[m`/`use[1;31mSignUp[m` APIs |
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-in.md[m[36m:[m[32m5[m[36m:[mBuild a custom sign-in experience using the `use[1;31mSignIn[m()` hook.
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-in.md[m[36m:[m[32m10[m[36m:[mimport { use[1;31mSignIn[m } from '@clerk/nextjs' // or @clerk/clerk-react, @clerk/clerk-expo
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-in.md[m[36m:[m[32m12[m[36m:[mconst { signIn, isLoaded, setActive } = use[1;31mSignIn[m()
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-in.md[m[36m:[m[32m17[m[36m:[m| `signIn` | `[1;31mSignIn[m` | Sign-in object with methods |
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-in.md[m[36m:[m[32m125[m[36m:[mimport { use[1;31mSignIn[m } from '@clerk/nextjs'
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-in.md[m[36m:[m[32m129[m[36m:[mexport default function [1;31mSignIn[mPage() {
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-in.md[m[36m:[m[32m130[m[36m:[m  const { signIn, isLoaded, setActive } = use[1;31mSignIn[m()
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-in.md[m[36m:[m[32m141[m[36m:[m  async function handle[1;31mSignIn[m(e: React.FormEvent) {
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-in.md[m[36m:[m[32m201[m[36m:[m    <form onSubmit={handle[1;31mSignIn[m}>
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-in.md[m[36m:[m[32m224[m[36m:[m- [use[1;31mSignIn[m() reference](https://clerk.com/docs/references/react/use-sign-in)
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-up.md[m[36m:[m[32m5[m[36m:[mBuild a custom sign-up experience using the `use[1;31mSignUp[m()` hook.
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-up.md[m[36m:[m[32m10[m[36m:[mimport { use[1;31mSignUp[m } from '@clerk/nextjs' // or @clerk/clerk-react, @clerk/clerk-expo
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-up.md[m[36m:[m[32m12[m[36m:[mconst { signUp, isLoaded, setActive } = use[1;31mSignUp[m()
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-up.md[m[36m:[m[32m17[m[36m:[m| `signUp` | `[1;31mSignUp[m` | Sign-up object with methods |
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-up.md[m[36m:[m[32m98[m[36m:[mimport { use[1;31mSignUp[m } from '@clerk/nextjs'
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-up.md[m[36m:[m[32m102[m[36m:[mexport default function [1;31mSignUp[mPage() {
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-up.md[m[36m:[m[32m103[m[36m:[m  const { signUp, isLoaded, setActive } = use[1;31mSignUp[m()
+[35m.agents/skills/clerk-custom-ui/core-2/custom-sign-up.md[m[36m:[m[32m190[m[36m:[m- [use[1;31mSignUp[m() reference](https://clerk.com/docs/references/react/use-sign-up)
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-in.md[m[36m:[m[32m3[m[36m:[mBuild a custom sign-in experience using the `use[1;31mSignIn[m()` hook.
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-in.md[m[36m:[m[32m8[m[36m:[mimport { use[1;31mSignIn[m } from '@clerk/nextjs' // or @clerk/react, @clerk/expo
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-in.md[m[36m:[m[32m10[m[36m:[mconst { signIn, errors, fetchStatus } = use[1;31mSignIn[m()
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-in.md[m[36m:[m[32m15[m[36m:[m| `signIn` | `[1;31mSignIn[mFuture` | Sign-in object with namespaced methods |
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-in.md[m[36m:[m[32m16[m[36m:[m| `errors` | `Errors<[1;31mSignIn[mFields>` | Structured error object |
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-in.md[m[36m:[m[32m166[m[36m:[mconst { signIn, errors } = use[1;31mSignIn[m()
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-in.md[m[36m:[m[32m187[m[36m:[mimport { use[1;31mSignIn[m } from '@clerk/nextjs'
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-in.md[m[36m:[m[32m191[m[36m:[m  const { signIn, errors, fetchStatus } = use[1;31mSignIn[m()
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-in.md[m[36m:[m[32m314[m[36m:[m- [use[1;31mSignIn[m() reference](https://clerk.com/docs/references/react/use-sign-in)
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-up.md[m[36m:[m[32m3[m[36m:[mBuild a custom sign-up experience using the `use[1;31mSignUp[m()` hook.
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-up.md[m[36m:[m[32m8[m[36m:[mimport { use[1;31mSignUp[m } from '@clerk/nextjs' // or @clerk/react, @clerk/expo
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-up.md[m[36m:[m[32m10[m[36m:[mconst { signUp, errors, fetchStatus } = use[1;31mSignUp[m()
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-up.md[m[36m:[m[32m15[m[36m:[m| `signUp` | `[1;31mSignUp[mFuture` | Sign-up object with namespaced methods |
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-up.md[m[36m:[m[32m16[m[36m:[m| `errors` | `Errors<[1;31mSignUp[mFields>` | Structured error object |
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-up.md[m[36m:[m[32m131[m[36m:[mconst { signUp, errors } = use[1;31mSignUp[m()
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-up.md[m[36m:[m[32m157[m[36m:[mimport { useAuth, use[1;31mSignUp[m } from '@clerk/nextjs'
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-up.md[m[36m:[m[32m160[m[36m:[mexport default function [1;31mSignUp[mPage() {
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-up.md[m[36m:[m[32m161[m[36m:[m  const { signUp, errors, fetchStatus } = use[1;31mSignUp[m()
+[35m.agents/skills/clerk-custom-ui/core-3/custom-sign-up.md[m[36m:[m[32m259[m[36m:[m- [use[1;31mSignUp[m() reference](https://clerk.com/docs/references/react/use-sign-up)
+[35m.agents/skills/clerk-nextjs-patterns/templates/nextjs-basic-auth/app/layout.tsx[m[36m:[m[32m1[m[36m:[mimport { [1;31mClerkProvider[m, Show, [1;31mSignIn[mButton, [1;31mSignUp[mButton, UserButton } from '@clerk/nextjs'
+[35m.agents/skills/clerk-nextjs-patterns/templates/nextjs-basic-auth/app/layout.tsx[m[36m:[m[32m7[m[36m:[m        <[1;31mClerkProvider[m>
+[35m.agents/skills/clerk-nextjs-patterns/templates/nextjs-basic-auth/app/layout.tsx[m[36m:[m[32m10[m[36m:[m              <[1;31mSignIn[mButton />
+[35m.agents/skills/clerk-nextjs-patterns/templates/nextjs-basic-auth/app/layout.tsx[m[36m:[m[32m11[m[36m:[m              <[1;31mSignUp[mButton />
+[35m.agents/skills/clerk-nextjs-patterns/templates/nextjs-basic-auth/app/layout.tsx[m[36m:[m[32m18[m[36m:[m        </[1;31mClerkProvider[m>
+[35m.agents/skills/clerk-orgs/SKILL.md[m[36m:[m[32m256[m[36m:[mWhen `Membership required` is enabled (the default), users without an org are routed through a `choose-organization` session task after sign-in. Clerk handles this automatically inside `<[1;31mSignIn[m />`, but you can host the UI yourself:
+[35m.agents/skills/clerk-orgs/SKILL.md[m[36m:[m[32m259[m[36m:[mimport { [1;31mClerkProvider[m } from '@clerk/nextjs'
+[35m.agents/skills/clerk-orgs/SKILL.md[m[36m:[m[32m261[m[36m:[m<[1;31mClerkProvider[m taskUrls={{ 'choose-organization': '/session-tasks/choose-organization' }}>
+[35m.agents/skills/clerk-orgs/SKILL.md[m[36m:[m[32m263[m[36m:[m</[1;31mClerkProvider[m>
+[35m.agents/skills/clerk-orgs/evals/evals.json[m[36m:[m[32m47[m[36m:[m			"expected_output": "Adds organization selection flow after sign-up, uses after[1;31mSignUp[mUrl or custom redirect logic",
+[35m.agents/skills/clerk-orgs/references/enterprise-sso.md[m[36m:[m[32m89[m[36m:[mconst { signIn } = use[1;31mSignIn[m()
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m224[m[36m:[m### [1;31mClerkProvider[m Placement (Next.js)
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m226[m[36m:[m`[1;31mClerkProvider[m` must be placed **inside `<body>`**, not wrapping `<html>`:
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m234[m[36m:[m        <[1;31mClerkProvider[m>{children}</[1;31mClerkProvider[m>
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m241[m[36m:[m> **Core 2 ONLY (skip if current SDK):** `[1;31mClerkProvider[m` can wrap `<html>` directly.
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m248[m[36m:[m<[1;31mClerkProvider[m dynamic>{children}</[1;31mClerkProvider[m>
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m259[m[36m:[mThemes are installed from `[1;31m@clerk/ui[m`:
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m262[m[36m:[mnpm install [1;31m@clerk/ui[m
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m265[m[36m:[m> **Core 2 ONLY (skip if current SDK):** Themes are from `@clerk/themes` instead of `[1;31m@clerk/ui[m`.
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m272[m[36m:[mnpm install [1;31m@clerk/ui[m
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m276[m[36m:[mimport { shadcn } from '[1;31m@clerk/ui[m/themes'
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m278[m[36m:[m<[1;31mClerkProvider[m appearance={{ theme: shadcn }}>{children}</[1;31mClerkProvider[m>
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m284[m[36m:[m@import '[1;31m@clerk/ui[m/themes/shadcn.css';
+[35m.agents/skills/clerk-setup/SKILL.md[m[36m:[m[32m298[m[36m:[m| [1;31mClerkProvider[m placement | Must be inside `<body>` in root layout (Core 2: could wrap `<html>`) |
+[35m.agents/skills/clerk-setup/evals/evals.json[m[36m:[m[32m7[m[36m:[m      "expected_output": "Installs @clerk/nextjs, wraps layout with [1;31mClerkProvider[m inside <body>, creates middleware.ts with clerkMiddleware, sets up .env.local with publishable and secret keys, detects shadcn if present",
+[35m.agents/skills/clerk-setup/evals/evals.json[m[36m:[m[32m11[m[36m:[m        "Adds [1;31mClerkProvider[m to root layout.tsx inside <body> tag, not wrapping <html>",
+[35m.agents/skills/clerk-setup/evals/evals.json[m[36m:[m[32m28[m[36m:[m        "Does NOT create React components, [1;31mClerkProvider[m, or any frontend code",
+[35m.agents/skills/clerk-setup/evals/evals.json[m[36m:[m[32m49[m[36m:[m      "expected_output": "Installs @clerk/react, wraps app with [1;31mClerkProvider[m, no middleware needed for SPA",
+[35m.agents/skills/clerk-setup/evals/evals.json[m[36m:[m[32m53[m[36m:[m        "Wraps app root with [1;31mClerkProvider[m and passes publishableKey",
+[35m.agents/skills/clerk-setup/evals/evals.json[m[36m:[m[32m56[m[36m:[m        "Shows [1;31mSignIn[m/[1;31mSignUp[m components or redirect-based auth flow",
+[35mapp/[locale]/globals.css[m[36m:[m[32m4[m[36m:[m@import "[1;31m@clerk/ui[m/themes/shadcn.css";
+[35mapp/[locale]/layout.tsx[m[36m:[m[32m3[m[36m:[mimport { [1;31mClerkProvider[m } from "@clerk/nextjs";
+[35mapp/[locale]/layout.tsx[m[36m:[m[32m5[m[36m:[mimport { shadcn } from "[1;31m@clerk/ui[m/themes";
+[35mapp/[locale]/layout.tsx[m[36m:[m[32m93[m[36m:[m    <[1;31mClerkProvider[m
+[35mapp/[locale]/layout.tsx[m[36m:[m[32m96[m[36m:[m        (locale === "en" ? enUS : frFR) as React.ComponentProps<typeof [1;31mClerkProvider[m>["localization"]
+[35mapp/[locale]/layout.tsx[m[36m:[m[32m104[m[36m:[m    </[1;31mClerkProvider[m>
+[35mapp/[locale]/sign-in/[[...sign-in]]/page.tsx[m[36m:[m[32m1[m[36m:[mimport { [1;31mSignIn[m } from "@clerk/nextjs";
+[35mapp/[locale]/sign-in/[[...sign-in]]/page.tsx[m[36m:[m[32m5[m[36m:[mtype [1;31mSignIn[mPageProps = {
+[35mapp/[locale]/sign-in/[[...sign-in]]/page.tsx[m[36m:[m[32m9[m[36m:[mexport default async function [1;31mSignIn[mPage({ params }: [1;31mSignIn[mPageProps) {
+[35mapp/[locale]/sign-in/[[...sign-in]]/page.tsx[m[36m:[m[32m15[m[36m:[m      <[1;31mSignIn[m
+[35mapp/[locale]/sign-in/[[...sign-in]]/page.tsx[m[36m:[m[32m19[m[36m:[m        fallbackRedirectUrl={paths.after[1;31mSignIn[m}
+[35mapp/[locale]/sign-in/[[...sign-in]]/page.tsx[m[36m:[m[32m20[m[36m:[m        signUpFallbackRedirectUrl={paths.after[1;31mSignUp[m}
+[35mapp/[locale]/sign-up/[[...sign-up]]/page.tsx[m[36m:[m[32m1[m[36m:[mimport { [1;31mSignUp[m } from "@clerk/nextjs";
+[35mapp/[locale]/sign-up/[[...sign-up]]/page.tsx[m[36m:[m[32m4[m[36m:[mimport { [1;31mSignUp[mConsentGate } from "@/components/auth/[1;31mSignUp[mConsentGate";
+[35mapp/[locale]/sign-up/[[...sign-up]]/page.tsx[m[36m:[m[32m6[m[36m:[mtype [1;31mSignUp[mPageProps = {
+[35mapp/[locale]/sign-up/[[...sign-up]]/page.tsx[m[36m:[m[32m10[m[36m:[mexport default async function [1;31mSignUp[mPage({ params }: [1;31mSignUp[mPageProps) {
+[35mapp/[locale]/sign-up/[[...sign-up]]/page.tsx[m[36m:[m[32m16[m[36m:[m      <[1;31mSignUp[mConsentGate locale={locale}>
+[35mapp/[locale]/sign-up/[[...sign-up]]/page.tsx[m[36m:[m[32m17[m[36m:[m        <[1;31mSignUp[m
+[35mapp/[locale]/sign-up/[[...sign-up]]/page.tsx[m[36m:[m[32m21[m[36m:[m          fallbackRedirectUrl={paths.after[1;31mSignUp[m}
+[35mapp/[locale]/sign-up/[[...sign-up]]/page.tsx[m[36m:[m[32m22[m[36m:[m          signInFallbackRedirectUrl={paths.after[1;31mSignIn[m}
+[35mapp/[locale]/sign-up/[[...sign-up]]/page.tsx[m[36m:[m[32m25[m[36m:[m      </[1;31mSignUp[mConsentGate>
+[35mcomponents/auth/SignUpConsentGate.tsx[m[36m:[m[32m20[m[36m:[mexport function [1;31mSignUp[mConsentGate({
+[35mcomponents/common/AuthControls.tsx[m[36m:[m[32m5[m[36m:[m  [1;31mSignIn[mButton,
+[35mcomponents/common/AuthControls.tsx[m[36m:[m[32m6[m[36m:[m  [1;31mSignUp[mButton,
+[35mcomponents/common/AuthControls.tsx[m[36m:[m[32m23[m[36m:[m        <[1;31mSignIn[mButton
+[35mcomponents/common/AuthControls.tsx[m[36m:[m[32m25[m[36m:[m          forceRedirectUrl={paths.after[1;31mSignIn[m}
+[35mcomponents/common/AuthControls.tsx[m[36m:[m[32m26[m[36m:[m          signUpForceRedirectUrl={paths.after[1;31mSignUp[m}
+[35mcomponents/common/AuthControls.tsx[m[36m:[m[32m31[m[36m:[m        </[1;31mSignIn[mButton>
+[35mcomponents/common/AuthControls.tsx[m[36m:[m[32m32[m[36m:[m        <[1;31mSignUp[mButton
+[35mcomponents/common/AuthControls.tsx[m[36m:[m[32m34[m[36m:[m          forceRedirectUrl={paths.after[1;31mSignUp[m}
+[35mcomponents/common/AuthControls.tsx[m[36m:[m[32m35[m[36m:[m          signInForceRedirectUrl={paths.after[1;31mSignIn[m}
+[35mcomponents/common/AuthControls.tsx[m[36m:[m[32m40[m[36m:[m        </[1;31mSignUp[mButton>
+[35mcomponents/providers/AuthSync.tsx[m[36m:[m[32m19[m[36m:[mimport { PENDING_CONSENT_KEY } from "@/components/auth/[1;31mSignUp[mConsentGate";
+[35mdocs/BACKEND_INTEGRATION_PLAN.md[m[36m:[m[32m41[m[36m:[m│  1. Session Clerk (<[1;31mClerkProvider[m>)                                     │
+[35mdocs/BACKEND_INTEGRATION_PLAN.md[m[36m:[m[32m409[m[36m:[m   - Si un visiteur non connecté clique sur `Booster`, `Favori` ou `Signaler`, afficher un message clair et ouvrir/rediriger vers la connexion Clerk (ou `open[1;31mSignIn[m()`) au lieu d'envoyer une requête qui échoue en 401 silencieusement.
+[35mdocs/perf-baseline.md[m[36m:[m[32m17[m[36m:[m  1. `[1;31mClerkProvider[m` mounted globally in `app/[locale]/layout.tsx` loads Clerk browser/UI scripts on public pages (`/[locale]`, `/[locale]/plans`, `/[locale]/plans/[id]`).
+[35mhooks/usePushNotifications.ts[m[36m:[m[32m76[m[36m:[m      notify.infoMessage(t("push[1;31mSignIn[m"));
+[35mlib/clerk-paths.ts[m[36m:[m[32m6[m[36m:[m  after[1;31mSignIn[m: string;
+[35mlib/clerk-paths.ts[m[36m:[m[32m7[m[36m:[m  after[1;31mSignUp[m: string;
+[35mlib/clerk-paths.ts[m[36m:[m[32m17[m[36m:[m    after[1;31mSignIn[m: `/${safeLocale}/plans`,
+[35mlib/clerk-paths.ts[m[36m:[m[32m18[m[36m:[m    after[1;31mSignUp[m: `/${safeLocale}/onboarding`,
+[35mmessages/en.json[m[36m:[m[32m78[m[36m:[m    "push[1;31mSignIn[m": "Sign in to enable notifications on this device.",
+[35mmessages/fr.json[m[36m:[m[32m78[m[36m:[m    "push[1;31mSignIn[m": "Connectez-vous pour activer les notifications sur cet appareil.",
+[35mpackage-lock.json[m[36m:[m[32m13[m[36m:[m        "[1;31m@clerk/ui[m": "^1.18.0",
+[35mpackage-lock.json[m[36m:[m[32m724[m[36m:[m    "node_modules/[1;31m@clerk/ui[m": {
+[35mpackage-lock.json[m[36m:[m[32m726[m[36m:[m      "resolved": "https://registry.npmjs.org/[1;31m@clerk/ui[m/-/ui-1.48.0.tgz",
+[35mpackage.json[m[36m:[m[32m18[m[36m:[m    "[1;31m@clerk/ui[m": "^1.18.0",
+[35mpnpm-lock.yaml[m[36m:[m[32m17[m[36m:[m      '[1;31m@clerk/ui[m':
+[35mpnpm-lock.yaml[m[36m:[m[32m411[m[36m:[m  '[1;31m@clerk/ui[m@1.18.0':
+[35mpnpm-lock.yaml[m[36m:[m[32m6330[m[36m:[m  '[1;31m@clerk/ui[m@1.18.0(@solana/web3.js@1.98.4(bufferutil@4.1.0)(typescript@5.9.3))(@types/react@19.2.17)(bs58@6.0.0)(bufferutil@4.1.0)(react-dom@19.2.4(react@19.2.4))(react-native@0.86.0(@babel/core@7.29.7(supports-color@7.2.0))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.4)(supports-color@7.2.0))(react@19.2.4)(supports-color@7.2.0)(typescript@5.9.3)(utf-8-validate@6.0.6)':
+[35mproxy.ts[m[36m:[m[32m70[m[36m:[m      after[1;31mSignIn[mUrl: paths.after[1;31mSignIn[m,
+[35mproxy.ts[m[36m:[m[32m71[m[36m:[m      after[1;31mSignUp[mUrl: paths.after[1;31mSignUp[m,

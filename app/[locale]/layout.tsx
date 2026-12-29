@@ -13,6 +13,7 @@ import { LayoutShell } from "@/components/layout/LayoutShell";
 import { InstallPwaBanner } from "@/components/common/InstallPwaBanner";
 import { CookieConsent } from "@/components/common/CookieConsent";
 import { getClerkPaths } from "@/lib/clerk-paths";
+import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -24,33 +25,26 @@ export async function generateMetadata({
   const title = t("title");
   const description = t("description");
 
+  // Valeurs par défaut uniquement. Pas de canonical ici : il serait hérité
+  // par toutes les pages enfants, qui se déclareraient copies de l'accueil.
   return {
+    metadataBase: new URL(SITE_URL),
     title: {
-      default: title,
-      template: "%s | Planoka",
+      absolute: title,
+      template: `%s | ${SITE_NAME}`,
     },
     description,
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        fr: "/fr",
-        en: "/en",
-        "x-default": "/fr",
-      },
-    },
     openGraph: {
       type: "website",
       locale: locale === "en" ? "en_US" : "fr_CM",
-      siteName: "Planoka",
+      siteName: SITE_NAME,
       title,
       description,
-      images: [{ url: "/icons/icon-512.png", width: 512, height: 512, alt: "Planoka" }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/icons/icon-512.png"],
     },
   };
 }

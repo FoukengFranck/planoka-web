@@ -7,6 +7,7 @@ import { ServiceWorkerRegister } from "@/components/providers/ServiceWorkerRegis
 import { PwaSplashScreen } from "@/components/common/PwaSplashScreen";
 import { Toaster } from "@/components/ui/sonner";
 import "@/app/[locale]/globals.css";
+import { SITE_URL } from "@/lib/seo";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -22,7 +23,7 @@ const outfit = Outfit({
   display: "swap",
 });
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://planoka-web.vercel.app";
+const appUrl = SITE_URL;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -68,7 +69,7 @@ export const metadata: Metadata = {
     siteName: "Planoka",
     title: "Planoka — Les meilleurs bons plans au Cameroun",
     description:
-      "Découvrez et partagez les meilleurs bons plans locaux au Cameroun : restaurants, sorties, promotions, services et loisirs.",
+      "Découvrez les bons plans, restaurants, sorties, événements et bonnes adresses près de vous au Cameroun.",
     images: [
       {
         url: "/icons/icon-512.png",
@@ -82,7 +83,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Planoka — Les meilleurs bons plans au Cameroun",
     description:
-      "Découvrez et partagez les meilleurs bons plans locaux au Cameroun : restaurants, sorties, promotions, services et loisirs.",
+      "Découvrez les bons plans, restaurants, sorties, événements et bonnes adresses près de vous au Cameroun.",
     images: ["/icons/icon-512.png"],
   },
 };
