@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
 import { MapPin, Zap, MessageCircle, X, ArrowRight } from "lucide-react";
@@ -26,8 +28,15 @@ export function PlanBottomSheet({
   commentsLabel,
 }: PlanBottomSheetProps) {
   const locale = useLocale();
+  const router = useRouter();
   const { data: categories = [] } = useCategories();
   const cat = plan ? resolvePlanCategoryMeta(plan, categories, locale) : null;
+
+  useEffect(() => {
+    if (plan?.id) {
+      router.prefetch(`/${locale}/plans/${plan.id}`);
+    }
+  }, [locale, plan?.id, router]);
 
   return (
     <AnimatePresence>
@@ -36,7 +45,7 @@ export function PlanBottomSheet({
           initial={{ y: "100%", opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "100%", opacity: 0 }}
-          transition={{ type: "spring", damping: 28, stiffness: 300 }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
           className="absolute right-4 bottom-4 left-4 z-[1000] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-card)] shadow-2xl md:right-6 md:bottom-6 md:left-auto md:w-[400px]"
         >
           {/* Handle bar */}

@@ -84,7 +84,7 @@ function FlyToLocation({ position }: { position: [number, number] | null }) {
   const map = useMap();
   useEffect(() => {
     if (position) {
-      map.flyTo(position, 13, { duration: 1.5 });
+      map.flyTo(position, Math.max(map.getZoom(), 13), { duration: 0.45 });
     }
   }, [map, position]);
   return null;

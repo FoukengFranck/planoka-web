@@ -1074,6 +1074,16 @@ export function DiscoverFeed({
                         )}
                       </div>
                     )}
+                    {index === currentIndex + 1 && videoSrc && videoErrorPlanId !== item.planId && (
+                      <video
+                        src={videoSrc}
+                        preload="auto"
+                        muted
+                        playsInline
+                        aria-hidden="true"
+                        className="hidden"
+                      />
+                    )}
                   </>
                 )}
 
