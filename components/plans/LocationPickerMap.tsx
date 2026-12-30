@@ -40,18 +40,36 @@ export function LocationPickerMap({
     }
     setSearching(true);
     try {
-      const query = city && !q.toLowerCase().includes(city.toLowerCase()) ? `${q}, ${city}` : q;
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=cm&q=${encodeURIComponent(query)}`,
-        { signal }
-      );
+      const [biasLat, biasLon] = resolveCityCoords(city);
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${biasLat}&lon=${biasLon}&bbox=8.2,1.5,16.4,13.3&limit=6`;
+      const res = await fetch(url, { signal });
       if (res.ok) {
-        const data = (await res.json()) as Array<{
-          display_name: string;
-          lat: string;
-          lon: string;
-        }>;
-        setSearchResults(data);
+        const json = (await res.json()) as {
+          features?: Array<{
+            geometry?: { coordinates?: [number, number] };
+            properties?: {
+              name?: string;
+              street?: string;
+              district?: string;
+              city?: string;
+              state?: string;
+            };
+          }>;
+        };
+        const mapped = (json.features ?? [])
+          .filter((f) => f.geometry?.coordinates && f.geometry.coordinates.length >= 2)
+          .map((f) => {
+            const [lon, lat] = f.geometry!.coordinates!;
+            const p = f.properties ?? {};
+            const parts = [p.name, p.street, p.district, p.city || p.state].filter(Boolean);
+            const display_name = Array.from(new Set(parts)).join(", ") || `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+            return {
+              display_name,
+              lat: String(lat),
+              lon: String(lon),
+            };
+          });
+        setSearchResults(mapped);
       }
     } catch {
       // Ignore abort / network errors on optional geocoding search
@@ -173,9 +191,9 @@ export function LocationPickerMap({
   }, [city, value]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-surface)]">
+    <div className="relative rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-surface)]">
       {/* Barre de recherche de lieu / quartier */}
-      <div className="relative z-[450] border-b border-[var(--color-border)] bg-[var(--color-bg-card)] p-2">
+      <div className="relative z-[500] rounded-t-2xl border-b border-[var(--color-border)] bg-[var(--color-bg-card)] p-2">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--color-text-tertiary)]" />
@@ -211,7 +229,7 @@ export function LocationPickerMap({
         </div>
 
         {searchResults.length > 0 && (
-          <ul className="mt-1.5 max-h-40 divide-y divide-[var(--color-border)] overflow-y-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] shadow-lg">
+          <ul className="absolute top-full right-2 left-2 z-[550] mt-1 max-h-56 divide-y divide-[var(--color-border)] overflow-y-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] shadow-xl">
             {searchResults.map((item, idx) => (
               <li key={`${item.lat}-${item.lon}-${idx}`}>
                 <button
@@ -228,7 +246,7 @@ export function LocationPickerMap({
         )}
       </div>
 
-      <div className="relative">
+      <div className="relative overflow-hidden rounded-b-2xl">
         <div ref={containerRef} className="h-60 w-full touch-pan-x touch-pan-y sm:h-64" />
 
         {/* Repère fixe au centre (style Uber/Airbnb : glisser la carte pour positionner) */}
