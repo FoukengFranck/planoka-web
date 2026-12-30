@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import { CAMEROON_BOUNDS } from "@/lib/city-coords";
 import { escapeHtml, getCloudinaryImageUrl, getCloudinaryVideoPoster } from "@/lib/utils";
 import type { Plan } from "@/types";
 
@@ -133,6 +134,9 @@ export function ExploreMap({
     <MapContainer
       center={[5.95, 10.15]}
       zoom={7}
+      minZoom={6}
+      maxBounds={CAMEROON_BOUNDS}
+      maxBoundsViscosity={0.9}
       className="h-full w-full"
       zoomControl={false}
       attributionControl={false}

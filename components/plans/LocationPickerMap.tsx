@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Crosshair, Loader2, MapPin, Search } from "lucide-react";
-import { resolveCityCoords } from "@/lib/city-coords";
+import { CAMEROON_BOUNDS, resolveCityCoords } from "@/lib/city-coords";
 
 interface LocationPickerMapProps {
   value: { latitude: number; longitude: number } | null;
@@ -30,15 +30,20 @@ export function LocationPickerMap({
   const [searchResults, setSearchResults] = useState<
     Array<{ display_name: string; lat: string; lon: string }>
   >([]);
+  const skipNextAutocompleteRef = useRef(false);
 
-  const handlePlaceSearch = async () => {
-    const q = searchQuery.trim();
-    if (!q) return;
+  const runPlaceSearch = async (rawQuery: string, signal?: AbortSignal) => {
+    const q = rawQuery.trim();
+    if (q.length < 2) {
+      setSearchResults([]);
+      return;
+    }
     setSearching(true);
     try {
       const query = city && !q.toLowerCase().includes(city.toLowerCase()) ? `${q}, ${city}` : q;
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=cm&q=${encodeURIComponent(query)}`
+        `https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=cm&q=${encodeURIComponent(query)}`,
+        { signal }
       );
       if (res.ok) {
         const data = (await res.json()) as Array<{
@@ -47,20 +52,42 @@ export function LocationPickerMap({
           lon: string;
         }>;
         setSearchResults(data);
-        if (data.length === 1) {
-          selectSearchResult(data[0]);
-        }
       }
     } catch {
-      // Ignore network errors on optional geocoding search
+      // Ignore abort / network errors on optional geocoding search
     } finally {
       setSearching(false);
     }
   };
 
+  useEffect(() => {
+    if (skipNextAutocompleteRef.current) {
+      skipNextAutocompleteRef.current = false;
+      return;
+    }
+    const q = searchQuery.trim();
+    if (q.length < 2) {
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void runPlaceSearch(q, controller.signal);
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery, city]);
+
+  const handlePlaceSearch = async () => {
+    await runPlaceSearch(searchQuery);
+  };
+
   const selectSearchResult = (item: { display_name: string; lat: string; lon: string }) => {
     const latitude = Number(Number(item.lat).toFixed(6));
     const longitude = Number(Number(item.lon).toFixed(6));
+    skipNextAutocompleteRef.current = true;
     setSearchResults([]);
     setSearchQuery(item.display_name.split(",")[0] ?? item.display_name);
     if (mapRef.current) {
@@ -85,6 +112,9 @@ export function LocationPickerMap({
     const map = L.map(container, {
       center: initial,
       zoom: value ? 15 : 13,
+      minZoom: 6,
+      maxBounds: CAMEROON_BOUNDS,
+      maxBoundsViscosity: 0.9,
       zoomControl: true,
       attributionControl: false,
     });
@@ -152,7 +182,13 @@ export function LocationPickerMap({
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setSearchQuery(next);
+                if (next.trim().length < 2) {
+                  setSearchResults([]);
+                }
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();

@@ -12,6 +12,7 @@ import { CategoryFilter } from "@/components/explore/CategoryFilter";
 import { PlanBottomSheet } from "@/components/explore/PlanBottomSheet";
 import { EmptyStateCard } from "@/components/common/EmptyStateCard";
 import { useMapSearchPlans, usePlans } from "@/hooks/usePlans";
+import { CAMEROON_BOUNDS } from "@/lib/city-coords";
 import { useGlobalSearch } from "@/hooks/useSearch";
 import { useDebounce } from "@/hooks/useDebounce";
 import { getApiErrorMessage } from "@/lib/api";
@@ -92,14 +93,37 @@ function ExplorePageContent() {
       return;
     }
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const coords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
-        setUserPosition(coords);
+    const applyCoords = (pos: GeolocationPosition) => {
+      const coords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+      setUserPosition(coords);
+      const [[minLat, minLng], [maxLat, maxLng]] = CAMEROON_BOUNDS;
+      const inCameroon =
+        coords[0] >= minLat &&
+        coords[0] <= maxLat &&
+        coords[1] >= minLng &&
+        coords[1] <= maxLng;
+      if (inCameroon) {
         setFlyTo(coords);
-        setLocating(false);
-      },
-      () => {
+      } else {
+        notify.errorMessage("Position GPS détectée hors du Cameroun.");
+      }
+      setLocating(false);
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      applyCoords,
+      (err) => {
+        if (err.code === err.TIMEOUT || err.code === err.POSITION_UNAVAILABLE) {
+          navigator.geolocation.getCurrentPosition(
+            applyCoords,
+            () => {
+              setLocating(false);
+              notify.error("geoError");
+            },
+            { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+          );
+          return;
+        }
         setLocating(false);
         notify.error("geoError");
       },

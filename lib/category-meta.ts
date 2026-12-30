@@ -3,18 +3,20 @@ import {
   Gamepad2,
   Music,
   ShoppingBag,
-  Briefcase,
-  Heart,
-  BookOpen,
+  Wrench,
+  HeartPulse,
+  GraduationCap,
   Dumbbell,
-  Compass,
-  Leaf,
+  Plane,
+  Sparkles,
   Palette,
   Tag,
   Percent,
   Smartphone,
-  Calendar,
-  Home,
+  PartyPopper,
+  BedDouble,
+  Building2,
+  Shirt,
   Car,
   Coffee,
   type LucideIcon,
@@ -30,25 +32,25 @@ const SLUG_ICON_MAP: Record<string, LucideIcon> = {
   sorties: Music,
   nightlife: Music,
   shopping: ShoppingBag,
-  mode: ShoppingBag,
-  services: Briefcase,
-  sante: Heart,
-  "bien-etre": Leaf,
-  beaute: Leaf,
-  wellness: Leaf,
-  education: BookOpen,
+  mode: Shirt,
+  services: Wrench,
+  sante: HeartPulse,
+  "bien-etre": Sparkles,
+  beaute: Sparkles,
+  wellness: Sparkles,
+  education: GraduationCap,
   culture: Palette,
   sport: Dumbbell,
-  voyages: Compass,
+  voyages: Plane,
   promotions: Percent,
   promo: Percent,
   technologie: Smartphone,
   "high-tech": Smartphone,
-  evenements: Calendar,
-  events: Calendar,
-  hebergement: Home,
-  hotels: Home,
-  immobilier: Home,
+  evenements: PartyPopper,
+  events: PartyPopper,
+  hebergement: BedDouble,
+  hotels: BedDouble,
+  immobilier: Building2,
   auto: Car,
   transport: Car,
 };
@@ -77,16 +79,47 @@ export function getCategoryLabel(cat: Category, locale: string): string {
   return locale === "en" ? cat.nom_en || cat.nom_fr : cat.nom_fr || cat.nom_en;
 }
 
-/** Résout couleur, icône Lucide et libellé d'un plan (API réelle ou mock cat-1..8) */
+/** Résout couleur, icône Lucide et libellé d'un plan (API réelle ou mock cat-1..8).
+ *  Si `preferredCategory` est fourni (filtre actif), affiche en priorité cette catégorie. */
 export function resolvePlanCategoryMeta(
-  plan: Pick<Plan, "categorie_id" | "category">,
+  plan: Pick<Plan, "categorie_id" | "category"> & {
+    categories?: Category[];
+    category_ids?: string[];
+  },
   categories: Category[],
-  locale = "fr"
+  locale = "fr",
+  preferredCategory?: string | null
 ): { color: string; icon: LucideIcon; label: string; slug: string } {
-  const matched =
-    plan.category ??
-    categories.find((c) => c.id === plan.categorie_id) ??
-    null;
+  let matched: Category | null = null;
+
+  if (preferredCategory && preferredCategory !== "all") {
+    matched =
+      plan.categories?.find(
+        (c) => c.id === preferredCategory || c.slug === preferredCategory
+      ) ??
+      categories.find(
+        (c) => c.id === preferredCategory || c.slug === preferredCategory
+      ) ??
+      null;
+
+    if (!matched && LEGACY_ID_TO_META[preferredCategory]) {
+      const legacy = LEGACY_ID_TO_META[preferredCategory];
+      return {
+        color: legacy.color,
+        icon: getCategoryIcon(legacy.slug),
+        label: locale === "en" ? legacy.labelEn : legacy.labelFr,
+        slug: legacy.slug,
+      };
+    }
+  }
+
+  if (!matched) {
+    matched =
+      plan.category ??
+      plan.categories?.[0] ??
+      categories.find((c) => c.id === plan.categorie_id) ??
+      null;
+  }
 
   if (matched) {
     return {

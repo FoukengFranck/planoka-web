@@ -45,6 +45,7 @@ import { dur, ease, spring, stagger, useMotionLevel } from "@/lib/motion";
 
 interface DiscoverFeedProps {
   reels: ReelItem[];
+  selectedCategory?: string;
   initialIndex?: number;
   onActiveIndexChange?: (index: number) => void;
   hasMore?: boolean;
@@ -80,6 +81,7 @@ function reelToCommentPlan(item: ReelItem): Plan {
 
 export function DiscoverFeed({
   reels,
+  selectedCategory,
   initialIndex = 0,
   onActiveIndexChange,
   hasMore = false,
@@ -750,9 +752,12 @@ export function DiscoverFeed({
             {
               categorie_id: item.categories[0]?.id ?? item.categoryIds?.[0] ?? "",
               category: item.categories[0],
+              categories: item.categories,
+              category_ids: item.categoryIds,
             },
             categories,
-            locale
+            locale,
+            selectedCategory
           );
           const state = getEffectiveState(item);
           const isCurrent = index === currentIndex;

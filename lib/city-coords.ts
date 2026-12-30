@@ -1,3 +1,9 @@
+/** Geographic bounding box covering Cameroon [southWest, northEast]. */
+export const CAMEROON_BOUNDS: [[number, number], [number, number]] = [
+  [1.5, 8.2],
+  [13.3, 16.4],
+];
+
 export const CITY_CENTER_COORDS: Record<string, [number, number]> = {
   yaounde: [3.848, 11.5021],
   douala: [4.0511, 9.7679],

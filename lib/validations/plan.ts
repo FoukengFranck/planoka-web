@@ -74,9 +74,14 @@ export const addPlanSchema = z.object({
         /\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(file.name),
       "errorPublish",
     ),
-  // Location is optional - only if user is at the location
-  latitude: z.number().nullable().optional(),
-  longitude: z.number().nullable().optional(),
+  latitude: z
+    .number()
+    .nullable()
+    .refine((val) => typeof val === "number" && Number.isFinite(val), "Veuillez situer le lieu sur la carte"),
+  longitude: z
+    .number()
+    .nullable()
+    .refine((val) => typeof val === "number" && Number.isFinite(val), "Veuillez situer le lieu sur la carte"),
   accuracy: z.number().nullable().optional(),
 });
 

@@ -465,6 +465,7 @@ function PlansPageContent() {
                       <InstagramPlanPost
                         plan={plan}
                         priority={virtualRow.index === 0}
+                        preferredCategory={selectedCategory}
                         onOpenComments={setCommentsPlan}
                       />
                     </div>

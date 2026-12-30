@@ -54,12 +54,14 @@ import { getPopoverMotion, spring, useMotionLevel } from "@/lib/motion";
 type InstagramPlanPostProps = {
   plan: Plan;
   priority?: boolean;
+  preferredCategory?: string | null;
   onOpenComments?: (plan: Plan) => void;
 };
 
 export const InstagramPlanPost = memo(function InstagramPlanPost({
   plan,
   priority = false,
+  preferredCategory = null,
   onOpenComments,
 }: InstagramPlanPostProps) {
   const router = useRouter();
@@ -71,7 +73,7 @@ export const InstagramPlanPost = memo(function InstagramPlanPost({
   const storeUser = useStore((s) => s.currentUser);
   const { data: categories = [] } = useCategories();
   const toggleHiddenCategory = useToggleHiddenCategory();
-  const cat = resolvePlanCategoryMeta(plan, categories, locale);
+  const cat = resolvePlanCategoryMeta(plan, categories, locale, preferredCategory);
   const categoryIdForPref = plan.category?.id || plan.categorie_id || plan.categories?.[0]?.id || "";
   const storeFavorited = useStore((s) => s.favorites.includes(plan.id));
   const boostPlan = useBoostPlan();

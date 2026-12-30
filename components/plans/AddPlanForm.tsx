@@ -317,36 +317,50 @@ export function AddPlanForm() {
     }
 
     setLocationLoading(true);
+    const applyPosition = (pos: GeolocationPosition) => {
+      const loc = {
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude,
+        accuracy: Math.round(pos.coords.accuracy),
+        label: `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`,
+      };
+      setLocation(loc);
+      setValue("latitude", loc.latitude, { shouldValidate: true });
+      setValue("longitude", loc.longitude, { shouldValidate: true });
+      setValue("accuracy", loc.accuracy);
+      setLocationLoading(false);
+      notify.successMessage("Position capturée !");
+    };
+
+    const handleFailure = (err: GeolocationPositionError) => {
+      setLocationLoading(false);
+      switch (err.code) {
+        case err.PERMISSION_DENIED:
+          notify.errorMessage("Localisation refusée. Autorisez le GPS ou recherchez le lieu sur la carte.");
+          break;
+        case err.POSITION_UNAVAILABLE:
+          notify.error("geoError");
+          break;
+        case err.TIMEOUT:
+          notify.error("geoTimeout");
+          break;
+        default:
+          notify.error("geoError");
+      }
+    };
+
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const loc = {
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracy: Math.round(pos.coords.accuracy),
-          label: `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`,
-        };
-        setLocation(loc);
-        setValue("latitude", loc.latitude);
-        setValue("longitude", loc.longitude);
-        setValue("accuracy", loc.accuracy);
-        setLocationLoading(false);
-        notify.successMessage("Position capturée !");
-      },
+      applyPosition,
       (err) => {
-        setLocationLoading(false);
-        switch (err.code) {
-          case err.PERMISSION_DENIED:
-            notify.errorMessage("Localisation refusée. Vous pouvez publier sans position.");
-            break;
-          case err.POSITION_UNAVAILABLE:
-            notify.error("geoError");
-            break;
-          case err.TIMEOUT:
-            notify.error("geoTimeout");
-            break;
-          default:
-            notify.error("geoError");
+        if (err.code === err.TIMEOUT || err.code === err.POSITION_UNAVAILABLE) {
+          navigator.geolocation.getCurrentPosition(applyPosition, handleFailure, {
+            enableHighAccuracy: false,
+            timeout: 15000,
+            maximumAge: 60000,
+          });
+          return;
         }
+        handleFailure(err);
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -513,9 +527,13 @@ export function AddPlanForm() {
     router.push(`/${locale}/plans`);
   };
 
-  const onError = () => {
+  const onError = (formErrors: Record<string, unknown>) => {
     notify.errorMessage(t("formError") || "Veuillez vérifier les champs obligatoires.");
-    setStep(2);
+    if (formErrors.latitude || formErrors.longitude) {
+      setStep(3);
+    } else {
+      setStep(2);
+    }
   };
 
   const pillTabClass = (active: boolean) =>
@@ -1118,10 +1136,11 @@ export function AddPlanForm() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-semibold text-[var(--color-text-primary)]">
-                      {t("location") || "Géolocaliser l'endroit"}
+                      {t("location") || "Géolocaliser l'endroit"}{" "}
+                      <span className="text-[var(--color-danger)]">*</span>
                     </p>
                     <p className="text-xs text-[var(--color-text-tertiary)]">
-                      Touchez la carte ou utilisez votre GPS pour situer le plan (optionnel)
+                      Recherchez un lieu, touchez la carte ou utilisez votre GPS (obligatoire)
                     </p>
                   </div>
                   <button
@@ -1148,12 +1167,18 @@ export function AddPlanForm() {
                       accuracy: 0,
                       label: "Position choisie sur la carte",
                     });
-                    setValue("latitude", coords.latitude);
-                    setValue("longitude", coords.longitude);
+                    setValue("latitude", coords.latitude, { shouldValidate: true });
+                    setValue("longitude", coords.longitude, { shouldValidate: true });
                   }}
                   onUseGps={getLocation}
                   gpsLoading={locationLoading}
                 />
+
+                {(errors.latitude || errors.longitude) && (
+                  <p className="text-xs font-medium text-[var(--color-danger)]">
+                    {errors.latitude?.message || errors.longitude?.message || "Veuillez situer le lieu sur la carte."}
+                  </p>
+                )}
 
                 {location && (
                   <div className="flex items-center gap-3 rounded-2xl bg-[var(--color-bg-surface)] p-3">

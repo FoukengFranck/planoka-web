@@ -96,6 +96,7 @@ export default function ReelsPageClient() {
         <DiscoverFeed
           key={selectedCategory}
           reels={filteredReels}
+          selectedCategory={selectedCategory}
           initialIndex={selectedCategory === "all" ? resumeIndex : 0}
           onActiveIndexChange={selectedCategory === "all" ? saveWindowAt : undefined}
           hasMore={hasNextPage}
