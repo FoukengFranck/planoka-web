@@ -6,12 +6,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { m, AnimatePresence } from "motion/react";
-import { Search, X, Loader2, Crosshair, Flame } from "lucide-react";
+import { Search, X, Loader2, Crosshair, Flame, MapPin } from "lucide-react";
 import { notify } from "@/lib/notify";
 import { CategoryFilter } from "@/components/explore/CategoryFilter";
 import { PlanBottomSheet } from "@/components/explore/PlanBottomSheet";
 import { EmptyStateCard } from "@/components/common/EmptyStateCard";
 import { useMapSearchPlans, usePlans } from "@/hooks/usePlans";
+import { useCategories } from "@/hooks/useCategories";
+import { resolvePlanCategoryMeta } from "@/lib/category-meta";
 import { CAMEROON_BOUNDS } from "@/lib/city-coords";
 import { useGlobalSearch } from "@/hooks/useSearch";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -41,6 +43,8 @@ function ExplorePageContent() {
   const [dismissedUrlPlanId, setDismissedUrlPlanId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const { data: categories = [] } = useCategories();
   const debouncedQuery = useDebounce(searchQuery.trim(), 300);
 
   const {
@@ -145,13 +149,29 @@ function ExplorePageContent() {
     }
 
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      plans = plans.filter(
-        (p) =>
-          p.titre.toLowerCase().includes(q) ||
-          p.ville.toLowerCase().includes(q) ||
-          p.description.toLowerCase().includes(q)
-      );
+      const normalize = (s: string) =>
+        s
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      const q = normalize(searchQuery.trim());
+      plans = plans.filter((p) => {
+        const catNames = [
+          p.category?.nom_fr,
+          p.category?.nom_en,
+          p.category?.slug,
+          ...(p.categories?.flatMap((c) => [c.nom_fr, c.nom_en, c.slug]) ?? []),
+        ]
+          .filter(Boolean)
+          .join(" ");
+        return (
+          normalize(p.titre).includes(q) ||
+          normalize(p.ville).includes(q) ||
+          normalize(p.description).includes(q) ||
+          normalize(p.budget ?? "").includes(q) ||
+          normalize(catNames).includes(q)
+        );
+      });
     }
 
     return plans;
@@ -241,14 +261,29 @@ function ExplorePageContent() {
               <input
                 autoFocus
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchFocused(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && filteredPlans.length > 0) {
+                    e.preventDefault();
+                    handleSelectPlan(filteredPlans[0]);
+                    setSearchFocused(false);
+                    setShowSearch(false);
+                  }
+                }}
                 placeholder={t("searchPlaceholder")}
                 className="flex-1 !border-none bg-transparent text-sm text-[var(--color-text-primary)] !ring-0 !outline-none placeholder:text-[var(--color-text-tertiary)] focus:!border-none focus:!ring-0 focus:!outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery("")}
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSearchFocused(true);
+                  }}
                   aria-label={t("clearSearch")}
                   className="interactive-icon-btn text-[var(--color-text-tertiary)]"
                 >
@@ -256,6 +291,58 @@ function ExplorePageContent() {
                 </button>
               )}
             </div>
+            {searchFocused && searchQuery.trim().length >= 1 && filteredPlans.length > 0 && (
+              <ul className="mt-1.5 max-h-64 divide-y divide-[var(--color-border)] overflow-y-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-card)] shadow-2xl">
+                {filteredPlans.slice(0, 6).map((plan) => {
+                  const catMeta = resolvePlanCategoryMeta(
+                    plan,
+                    categories,
+                    locale,
+                    selectedCategory !== "all" ? selectedCategory : null
+                  );
+                  const CatIcon = catMeta.icon;
+                  return (
+                    <li key={plan.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleSelectPlan(plan);
+                          setSearchFocused(false);
+                          setShowSearch(false);
+                        }}
+                        className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[var(--color-bg-surface)]"
+                      >
+                        <span
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white"
+                          style={{ backgroundColor: catMeta.color }}
+                        >
+                          <CatIcon size={15} />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-[var(--color-text-primary)]">
+                            {plan.titre}
+                          </p>
+                          <p className="flex items-center gap-1.5 truncate text-xs text-[var(--color-text-tertiary)]">
+                            <MapPin size={11} className="shrink-0" />
+                            <span>{plan.ville}</span>
+                            <span>·</span>
+                            <span>{catMeta.label}</span>
+                            {plan.budget ? (
+                              <>
+                                <span>·</span>
+                                <span className="font-medium text-[var(--color-primary)]">
+                                  {plan.budget}
+                                </span>
+                              </>
+                            ) : null}
+                          </p>
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             <div className="mt-2 px-1">
               <span className="rounded-full bg-[var(--color-bg-card)] px-3 py-1 text-xs font-medium text-[var(--color-text-secondary)] shadow-sm">
                 {t("plansFound", { count: filteredPlans.length })}
