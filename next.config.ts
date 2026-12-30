@@ -135,7 +135,7 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: blob: https:",
               "media-src 'self' blob: https:",
               "font-src 'self' data: https:",
-              `connect-src 'self' ${apiServerUrl} https://api.cloudinary.com https://res.cloudinary.com https://clerk.planoka.app https://*.clerk.accounts.dev https://*.clerk.com https://*.tile.openstreetmap.org${process.env.NODE_ENV === "development" ? " http://localhost:* ws://localhost:*" : ""}`,
+              `connect-src 'self' ${apiServerUrl} https://api.cloudinary.com https://res.cloudinary.com https://clerk.planoka.app https://*.clerk.accounts.dev https://*.clerk.com https://*.tile.openstreetmap.org https://photon.komoot.io https://nominatim.openstreetmap.org${process.env.NODE_ENV === "development" ? " http://localhost:* ws://localhost:*" : ""}`,
               "worker-src 'self' blob:",
               "frame-src 'self' https://clerk.planoka.app https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com",
               "frame-ancestors 'none'",
